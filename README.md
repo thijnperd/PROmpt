@@ -2,7 +2,7 @@
 
 **Rough asks in. Precision briefs out.**
 
-PROmpt is a browser-based prompt workshop. Paste the prompt you would actually type, switch on what you want the AI to do, and copy a dated, research-backed brief that is ready to run. It needs no account and no API key, and your prompts stay in your browser.
+PROmpt is a browser-based prompt workshop. Paste the prompt you would actually type, switch on what you want the AI to do, and copy a dated, research-backed brief that is ready to run. It needs no account and no API key, and your prompts stay in your browser. The interface uses a soft, neumorphic style based on the widget studies of Ibrahim Asiri: charcoal trays, tactile switches, rounded wells, and a burnt-orange accent.
 
 ## What it does
 
@@ -16,6 +16,7 @@ PROmpt is a browser-based prompt workshop. Paste the prompt you would actually t
 - **Ships a Mega Library** — 46 prompting habits across 8 categories (each with a ready-to-add directive and source links) plus 20 templates that load into the forge with a preset.
 - **Ships a source browser** — 47 primary and authoritative sources, with a seven-point synthesis of what they agree on.
 - **Works locally** — raw prompt, toggles, and library directives persist in `localStorage`. No server, no tracking, no prompt leaves the page.
+- **Also runs as a coding-agent skill** — the same compiler is bundled for Node, so an agent can forge a prompt in the chat.
 
 ## Run it
 
@@ -29,10 +30,42 @@ npm run dev
 Open the URL that Vite prints (default: `http://localhost:3000`).
 
 ```bash
-npm test        # 30 tests for the compiler, toggles, presets, and library integrity
-npm run build   # type-check and build to dist/
-npm run preview # serve the production build
+npm test           # 30 tests for the compiler, toggles, presets, and library integrity
+npm run build      # type-check and build to dist/
+npm run preview    # serve the production build
+npm run skill:build # rebuild the bundled skill compiler from src/
 ```
+
+## Use PROmpt as a skill
+
+The folder `skills/prompt/` is an agent skill for Claude Code, Cursor, GitHub Copilot, opencode, Junie, and other agents that read `SKILL.md` files. It runs the same compiler as the app, bundled into one Node file with no install step. You need Node.js 20 or newer.
+
+Copy the skill into the folder your agent reads:
+
+```bash
+# Claude Code
+git clone https://github.com/thijnperd/PROmpt.git /tmp/prompt-forge
+cp -r /tmp/prompt-forge/skills/prompt ~/.claude/skills/prompt
+
+# Cursor, GitHub Copilot, opencode, Junie
+cp -r /tmp/prompt-forge/skills/prompt ~/.agents/skills/prompt
+```
+
+Then ask your agent to use the `prompt` skill, for example: _"Use the prompt skill to turn this into a brief: make the checkout faster on phones, use subagents, push to main."_
+
+The agent reads the rough ask as written, picks a preset (`default`, `quick`, `ship`, `autopilot`) and any switches the user names, then runs `node scripts/forge.mjs` and prints the compiled brief in the chat. Nothing leaves the machine, and no model call is made by the compiler.
+
+You can also run the compiler yourself:
+
+```bash
+node skills/prompt/scripts/forge.mjs --prompt "make the checkout faster on phones" --preset ship --toggle push=on
+node skills/prompt/scripts/forge.mjs --json <<'EOF'
+{ "prompt": "/research best prompting habits right now", "habits": ["direct-instruction"] }
+EOF
+node skills/prompt/scripts/forge.mjs --list habits
+```
+
+Options: `--prompt`, `--file`, `--preset`, `--toggle <id=on|off>`, `--habit <id>`, `--add "<line>"`, `--date YYYY-MM-DD`, `--json`, `--list [section]`, `--help`. Piped text or a JSON object on stdin works too. Without `--date`, the script stamps today's local date. `skills/prompt/SKILL.md` documents the agent workflow; edit `skills/prompt/scripts/cli.ts` and run `npm run skill:build` to change and rebuild the bundle.
 
 ## How the prompt engine works
 
@@ -128,6 +161,12 @@ PROmpt's research was synthesized from primary sources, with summaries and takea
 │       ├── forge.test.ts       # 30 Vitest tests
 │       ├── slug.ts
 │       └── useStoredState.ts
+├── skills/
+│   └── prompt/
+│       ├── SKILL.md            # agent skill instructions
+│       └── scripts/
+│           ├── cli.ts          # skill CLI source (imports src/lib/forge.ts)
+│           └── forge.mjs       # bundled compiler, runnable with Node
 ├── RESEARCH.md
 ├── README.md
 ├── package.json
@@ -139,12 +178,14 @@ PROmpt's research was synthesized from primary sources, with summaries and takea
 ## Stack
 
 - React 19 + TypeScript + Vite
+- Neumorphic UI based on Ibrahim Asiri's widget studies: charcoal trays, extruded controls, inset wells, orange accent
 - Lucide icons
-- Self-hosted variable fonts via Fontsource: Bricolage Grotesque (display), Manrope (body), JetBrains Mono (labels and code)
+- Self-hosted variable fonts via Fontsource: Manrope (display and body), JetBrains Mono (labels and code)
 - Vitest for compiler and data tests
 
 ## Credits and license
 
 - Prompt anatomy, the two-axes framing, subagent/skill naming, boundary and abort-condition guidance, and several habit descriptions are adapted from **[prompting-skill](https://github.com/hwalde/prompting-skill) by Herbert Walde**, licensed under [CC BY 4.0](https://github.com/hwalde/prompting-skill/blob/main/LICENSE). Changes: re-expressed as a browser-based deterministic compiler with dated output, 13 controls, and 4 presets; reorganized into 46 library habits; combined with vendor docs, papers, standards, and productivity studies; added the source browser and `RESEARCH.md`.
+- Interface design is inspired by the widget studies of **[Ibrahim Asiri](https://dribbble.com/iAsiri)** (Pomodoro widgets, Music widget, Music player widget). No assets were copied; the look was rebuilt in CSS for this app.
 - All third-party sources remain the property of their respective authors and are linked, not bundled. See [RESEARCH.md](RESEARCH.md) for the full bibliography and caveats.
 - Fonts are distributed under the SIL Open Font License through Fontsource; icons are from Lucide (ISC).

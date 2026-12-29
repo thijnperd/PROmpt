@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { PROMPTING_SKILL_URL, RESEARCH_URL } from '../data/links';
+import { ASIRI_URL, PROMPTING_SKILL_URL, RESEARCH_URL } from '../data/links';
 
 export function Footer() {
   return (
@@ -35,7 +35,11 @@ export function Footer() {
           <a href={`${PROMPTING_SKILL_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer">
             CC BY 4.0
           </a>
-          . Changes were made.
+          . Changes were made. Interface inspired by the widget studies of{' '}
+          <a href={ASIRI_URL} target="_blank" rel="noreferrer">
+            Ibrahim Asiri
+          </a>
+          .
         </p>
       </div>
     </footer>

@@ -255,6 +255,11 @@ export function Forge({
               <span className="date-card-month">{formatMonthYear(today)}</span>
             </div>
           </div>
+          <div className="date-scale" aria-hidden="true">
+            {Array.from({ length: 31 }, (_, index) => (
+              <i key={index} className={index + 1 === today.getDate() ? 'is-today' : undefined} />
+            ))}
+          </div>
           <p className="date-card-note">Every prompt is stamped with this date and a freshness rule.</p>
         </aside>
       </section>

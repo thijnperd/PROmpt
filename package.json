@@ -8,10 +8,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "skill:build": "rolldown skills/prompt/scripts/cli.ts --file skills/prompt/scripts/forge.mjs --format esm --platform node --banner '#!/usr/bin/env node'"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource-variable/manrope": "^6.0.0",
     "lucide-react": "^1.96.0",
