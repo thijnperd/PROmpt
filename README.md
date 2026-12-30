@@ -4,6 +4,42 @@
 
 PROmpt is a local-first prompt compiler that runs as a desktop app. Paste the prompt you would actually type, switch on what you want the AI to do, and copy a dated, research-backed brief that is ready to run. It needs no account and no API key. The app is written in Rust with an egui/OpenGL interface, and it ships in four complete styles: Neumorphism, Y2K Futurism, McBling & DIY Social Web, and Frutiger Aero & Web 2.0.
 
+## Screenshots
+
+All screenshots are 1440 × 920 captures of the app in each of its four styles. The repository folder is `screenshots/`.
+
+### Neumorphism
+
+| Forge | Mega Library |
+|---|---|
+| ![Forge in Neumorphism](screenshots/neu-forge.png) | ![Mega Library in Neumorphism](screenshots/neu-library.png) |
+| **Sources** | **Settings** |
+| ![Sources in Neumorphism](screenshots/neu-sources.png) | ![Settings in Neumorphism](screenshots/neu-settings.png) |
+
+### Y2K Futurism
+
+| Forge | Mega Library |
+|---|---|
+| ![Forge in Y2K Futurism](screenshots/y2k-forge.png) | ![Mega Library in Y2K Futurism](screenshots/y2k-library.png) |
+| **Sources** | **Settings** |
+| ![Sources in Y2K Futurism](screenshots/y2k-sources.png) | ![Settings in Y2K Futurism](screenshots/y2k-settings.png) |
+
+### McBling & DIY Social Web
+
+| Forge | Mega Library |
+|---|---|
+| ![Forge in McBling](screenshots/mcbling-forge.png) | ![Mega Library in McBling](screenshots/mcbling-library.png) |
+| **Sources** | **Settings** |
+| ![Sources in McBling](screenshots/mcbling-sources.png) | ![Settings in McBling](screenshots/mcbling-settings.png) |
+
+### Frutiger Aero & Web 2.0
+
+| Forge | Mega Library |
+|---|---|
+| ![Forge in Frutiger Aero](screenshots/aero-forge.png) | ![Mega Library in Frutiger Aero](screenshots/aero-library.png) |
+| **Sources** | **Settings** |
+| ![Sources in Frutiger Aero](screenshots/aero-sources.png) | ![Settings in Frutiger Aero](screenshots/aero-settings.png) |
+
 ## Download and run
 
 - **Windows (portable):** run `release/PROmpt.exe`. One file, no installer, no runtime to install. It needs 64-bit Windows 10 or newer with OpenGL.
