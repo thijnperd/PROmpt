@@ -1,0 +1,225 @@
+{
+  "toggleIds": [
+    "research",
+    "plan",
+    "questions",
+    "explore",
+    "subagents",
+    "tdd",
+    "docs",
+    "security",
+    "selfReview",
+    "report",
+    "budget",
+    "commit",
+    "push"
+  ],
+  "toggleDefs": [
+    {
+      "id": "research",
+      "label": "Live research",
+      "description": "Search current primary sources. Cite dated links and separate fact from inference.",
+      "group": "think"
+    },
+    {
+      "id": "plan",
+      "label": "Plan first",
+      "description": "Outline approach, risks, and the success check before starting. Then carry it out.",
+      "group": "think"
+    },
+    {
+      "id": "questions",
+      "label": "Ask if blocked",
+      "description": "Ask up to 3 questions only when a wrong guess would derail the work. Otherwise assume and state it.",
+      "group": "think"
+    },
+    {
+      "id": "explore",
+      "label": "Read first",
+      "description": "Inspect the repo, docs, or data first. Reuse existing patterns instead of inventing new ones.",
+      "group": "think"
+    },
+    {
+      "id": "subagents",
+      "label": "Use subagents",
+      "description": "Delegate independent work in parallel. One owner per file; the lead agent integrates and verifies.",
+      "group": "build"
+    },
+    {
+      "id": "tdd",
+      "label": "Test-first (TDD)",
+      "description": "Write a failing test first, make it pass, then refactor. Never weaken or skip tests.",
+      "group": "build"
+    },
+    {
+      "id": "docs",
+      "label": "Update docs",
+      "description": "Update the README, changelog, examples, and comments your change makes stale.",
+      "group": "build"
+    },
+    {
+      "id": "security",
+      "label": "Security pass",
+      "description": "Check secrets, input handling, auth, injection, permissions, and dependencies before shipping.",
+      "group": "build"
+    },
+    {
+      "id": "selfReview",
+      "label": "Self-review loop",
+      "description": "Re-read the ask, review your own work, fix gaps, then re-run the affected checks.",
+      "group": "ship"
+    },
+    {
+      "id": "report",
+      "label": "Handoff report",
+      "description": "End with a structured handoff: what was delivered, evidence, and open items.",
+      "group": "ship"
+    },
+    {
+      "id": "budget",
+      "label": "Stop rules",
+      "description": "Cap loops and retries. Change approach or stop with evidence when blocked instead of spinning.",
+      "group": "ship"
+    },
+    {
+      "id": "commit",
+      "label": "Commit locally",
+      "description": "Stage only task files and write a clear commit. Do not push.",
+      "group": "ship"
+    },
+    {
+      "id": "push",
+      "label": "Push to main",
+      "description": "Fetch, verify, commit, and push to main. Never force-push. Stop and report on conflicts.",
+      "group": "ship"
+    }
+  ],
+  "toggleGroups": [
+    {
+      "id": "think",
+      "title": "Think & research",
+      "blurb": "How the agent gets its bearings before it acts."
+    },
+    {
+      "id": "build",
+      "title": "Build & delegate",
+      "blurb": "How work gets split, tested, documented, and checked."
+    },
+    {
+      "id": "ship",
+      "title": "Review & ship",
+      "blurb": "How the agent finishes, reports, and handles Git."
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "Smart default",
+      "blurb": "Balanced for most asks: research, plan, delegate, verify, and hand off.",
+      "toggles": {
+        "research": true,
+        "plan": true,
+        "questions": true,
+        "explore": true,
+        "subagents": true,
+        "tdd": false,
+        "docs": false,
+        "security": false,
+        "selfReview": true,
+        "report": true,
+        "budget": true,
+        "commit": false,
+        "push": false
+      }
+    },
+    {
+      "id": "quick",
+      "label": "Quick fix",
+      "blurb": "Small, low-risk changes. Skip the ceremony, keep the self-check.",
+      "toggles": {
+        "research": false,
+        "plan": false,
+        "questions": false,
+        "explore": true,
+        "subagents": false,
+        "tdd": false,
+        "docs": false,
+        "security": false,
+        "selfReview": true,
+        "report": true,
+        "budget": true,
+        "commit": false,
+        "push": false
+      }
+    },
+    {
+      "id": "ship",
+      "label": "Ship it",
+      "blurb": "Full quality pass — tests, docs, security, self-review — then commit locally. You push when ready.",
+      "toggles": {
+        "research": true,
+        "plan": true,
+        "questions": true,
+        "explore": true,
+        "subagents": true,
+        "tdd": true,
+        "docs": true,
+        "security": true,
+        "selfReview": true,
+        "report": true,
+        "budget": true,
+        "commit": true,
+        "push": false
+      }
+    },
+    {
+      "id": "autopilot",
+      "label": "Let it run",
+      "blurb": "No check-ins. Every quality pass on, then commit and push to main. Give it a tight scope.",
+      "toggles": {
+        "research": true,
+        "plan": true,
+        "questions": false,
+        "explore": true,
+        "subagents": true,
+        "tdd": true,
+        "docs": true,
+        "security": true,
+        "selfReview": true,
+        "report": true,
+        "budget": true,
+        "commit": true,
+        "push": true
+      }
+    }
+  ],
+  "defaultToggles": {
+    "research": true,
+    "plan": true,
+    "questions": true,
+    "explore": true,
+    "subagents": true,
+    "tdd": false,
+    "docs": false,
+    "security": false,
+    "selfReview": true,
+    "report": true,
+    "budget": true,
+    "commit": false,
+    "push": false
+  },
+  "lockedControls": [
+    {
+      "title": "Today's date",
+      "detail": "Stamped from this browser with a freshness rule. No stale guessing."
+    },
+    {
+      "title": "Scope guardrail",
+      "detail": "Stay inside the request. Touch nothing unrelated."
+    },
+    {
+      "title": "Evidence only",
+      "detail": "Never claim a fact, check, or result that was not verified."
+    }
+  ]
+}

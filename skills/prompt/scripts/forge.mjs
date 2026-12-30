@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-// src/data/toggles.ts
+// skills/prompt/src/toggles.ts
 const TOGGLE_IDS = [
 	"research",
 	"plan",
@@ -200,7 +200,7 @@ function findPresetId(toggles) {
 	const match = PRESETS.find((preset) => TOGGLE_IDS.every((id) => preset.toggles[id] === normalized[id]));
 	return match ? match.id : "custom";
 }
-// src/lib/forge.ts
+// skills/prompt/src/forge.ts
 const INTENT_LABELS = {
 	build: "Product build",
 	bugfix: "Bug fix",
@@ -672,7 +672,7 @@ function forgePrompt(rawPrompt, toggles, customDirectives, date) {
 		isoDate: localIsoDate(date)
 	};
 }
-// src/data/habits.ts
+// skills/prompt/src/habits.ts
 const HABITS = [
 	{
 		id: "direct-instruction",

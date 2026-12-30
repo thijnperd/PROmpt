@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { forgePrompt, getInputIssue } from '../../../src/lib/forge';
-import { HABITS } from '../../../src/data/habits';
+import { forgePrompt, getInputIssue } from '../src/forge';
+import { HABITS } from '../src/habits';
 import {
   DEFAULT_TOGGLES,
   PRESETS,
@@ -9,8 +9,8 @@ import {
   findPresetId,
   normalizeToggles,
   togglesForPreset,
-} from '../../../src/data/toggles';
-import type { CustomDirective, PresetId, ToggleId, Toggles } from '../../../src/types';
+} from '../src/toggles';
+import type { CustomDirective, PresetId, ToggleId, Toggles } from '../src/types';
 
 const PRESET_IDS = PRESETS.map((preset) => preset.id);
 

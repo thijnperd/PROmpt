@@ -1,0 +1,46 @@
+{
+  "findings": [
+    {
+      "title": "A prompt is a spec, not a wish.",
+      "body": "Across OpenAI, Anthropic, Google, Microsoft, GitHub, and Herbert Walde’s practitioner guide, the same anatomy appears: a direct outcome, the context that cannot be inferred, constraints, an output contract, done criteria, and boundaries or abort conditions. Extra words do not replace a missing decision.",
+      "refs": ["openai-codex-practices", "anthropic-claude-code", "hwalde-prompting-skill"],
+      "wide": true
+    },
+    {
+      "title": "Verification is the finish line.",
+      "body": "The strongest coding-agent guides define “done” with something external: a passing check, a reproduction, a reviewed diff, or dated sources. Self-review can improve output, but it is not proof. The agent must run the check and report the actual result.",
+      "refs": ["anthropic-claude-code", "openai-codex-practices", "openai-evals", "madaan-self-refine"],
+      "wide": false
+    },
+    {
+      "title": "Plan in proportion to the task.",
+      "body": "Complex or ambiguous work benefits from a short plan and a few blocking questions. Small, familiar fixes do not. Walde’s two axes — detail and autonomy — are a useful test: give more detail when review is strict and more freedom when the goal and check are clear.",
+      "refs": ["hwalde-prompting-skill", "openai-codex-practices", "google-gemini-agent"],
+      "wide": false
+    },
+    {
+      "title": "Context is a budget, not a dump.",
+      "body": "Anthropic’s context engineering guidance, “Lost in the Middle,” and GitHub’s context docs point the same way: supply what is needed, put critical rules near the start or end, reset stale history, and let subagents return summaries instead of raw noise.",
+      "refs": ["anthropic-context", "liu-lost-middle", "github-context", "anthropic-subagents"],
+      "wide": false
+    },
+    {
+      "title": "Subagents need briefs and a responsible lead.",
+      "body": "Parallel agents help when work is independent or noisy. Every delegated task still needs an objective, output format, sources or tools, and boundaries. The lead agent must check returned work; otherwise speed just multiplies unverified output.",
+      "refs": ["anthropic-multiagent", "anthropic-subagents", "openai-agents", "microsoft-orchestration"],
+      "wide": false
+    },
+    {
+      "title": "Security and truth need controls beyond wording.",
+      "body": "Prompt injection research and OWASP’s current LLM Top 10 show why retrieved text and tool output must be treated as untrusted data. Permissions, least privilege, secrets hygiene, and human gates on irreversible actions belong in the system, not only in a sentence.",
+      "refs": ["greshake-injection", "anthropic-jailbreaks", "owasp-llm-top10-2026", "nist-genai-profile"],
+      "wide": false
+    },
+    {
+      "title": "Measure the effect, not the feeling.",
+      "body": "METR’s 2025 trial found experienced developers were slower with early-2025 AI tools while believing they were faster. Its 2026 update suggests later tools likely helped, but selection effects and wide intervals leave the size uncertain. Keep evals, compare before and after, and treat vendor guidance as model-specific.",
+      "refs": ["metr-2025", "metr-update-2026", "openai-evals", "prompt-report"],
+      "wide": false
+    }
+  ]
+}

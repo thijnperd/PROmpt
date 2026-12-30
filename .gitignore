@@ -1,5 +1,8 @@
+# Rust build output
+/target/
+
+# Node (skill tooling only)
 node_modules/
-dist/
-*.local
 *.log
+*.local
 .DS_Store

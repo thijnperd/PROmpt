@@ -1,0 +1,21 @@
+{
+  "initialPrompt": "make me a website for my bakery that looks good and works on phones",
+  "samples": [
+    {
+      "label": "Bakery site",
+      "text": "make me a website for my bakery that looks good and works on phones"
+    },
+    {
+      "label": "Safari bug",
+      "text": "fix the login bug, it breaks on safari"
+    },
+    {
+      "label": "Deep research",
+      "text": "/research the best prompting habits for coding agents right now"
+    },
+    {
+      "label": "Launch email",
+      "text": "write a launch email for our coffee subscription, make it punchy"
+    }
+  ]
+}
