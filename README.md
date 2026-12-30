@@ -80,6 +80,16 @@ The layout is a real desktop workspace in every style: a sidebar rail with works
 
 Each style has its own palette, fonts (`assets/fonts/`), widgets, icons, hover states, and motion. The Y2K liquid metal and Aero glass backdrops are real GLSL fragment shaders (`src/shader.rs`) drawn behind the panels. Settings → "Animate surfaces" turns the motion off.
 
+The design notes behind each style — where it comes from, its signature traits, its usability traps, and the sources — are in [STYLES.md](STYLES.md).
+
+### Usability rules shared by all styles
+
+- **Focus rings on every control.** Buttons, switches, tabs, chips, presets, toggle rows, nav items, source titles, and style tiles paint their own keyboard focus ring, so Tab always shows where you are.
+- **Readable contrast.** Primary buttons on McBling and Aero use the deep accent under the bright gloss, so white labels pass WCAG AA. Muted text stays above 4.5:1 on its surface.
+- **Press feedback.** Buttons sink when pressed on Neumorphism, flatten their gloss on Aero, and flash a specular sweep on Y2K hover.
+- **Motion respects the switch.** "Animate surfaces" stops the shaders, the McBling sparkle twinkle, and the Y2K sweep.
+- **Targets of 24 px or more.** Chips, links, switches, and icon buttons are at least 24 px tall.
+
 ### Copy and save
 
 - **Copy** writes the plain brief to the clipboard.
@@ -189,6 +199,8 @@ Research counts at a glance:
 - **7 agreed findings** — a prompt is a spec; verification is the finish line; plan in proportion; context is a budget; show the work and hide the thinking; tools are part of the prompt; safety is a prompt requirement.
 - **Use it as a checklist, not a guarantee** — the research is directional, and a longer prompt is not automatically better. Measure on your own tasks.
 
+The style research (histories, visual traits, UX pitfalls, and the changes made from it) is in [STYLES.md](STYLES.md).
+
 ## Project layout
 
 ```
@@ -221,7 +233,8 @@ Research counts at a glance:
 │       └── scripts/
 │           ├── cli.ts          # skill CLI source
 │           └── forge.mjs       # bundled compiler, runnable with Node
-├── RESEARCH.md
+├── RESEARCH.md                 # prompt-engineering research and bibliography
+├── STYLES.md                   # style research and UX rules behind the four themes
 ├── README.md
 └── package.json                # tooling for the skill only
 ```

@@ -31,6 +31,33 @@ pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     )
 }
 
+/// Paints a keyboard focus ring around a custom-painted control.
+/// WCAG 2.4.7: focus must stay visible on every surface, so each style gets its own ring.
+pub fn focus_ring(p: &Painter, rect: Rect, radius: f32, style: StyleId, color: Color32) {
+    let ring = |grow: f32, width: f32, c: Color32| {
+        p.rect_stroke(
+            rect.expand(grow),
+            Rounding::same((radius + grow).max(0.0)),
+            Stroke::new(width, c),
+        );
+    };
+    match style {
+        StyleId::Neu => ring(3.0, 2.5, color),
+        StyleId::Y2k => {
+            ring(1.5, 1.0, alpha(rgb(0, 0, 0), 200));
+            ring(3.0, 2.0, color);
+        }
+        StyleId::McBling => {
+            ring(1.5, 2.5, rgb(255, 255, 255));
+            ring(3.5, 2.0, color);
+        }
+        StyleId::Aero => {
+            ring(2.0, 3.5, rgb(255, 255, 255));
+            ring(2.5, 2.0, color);
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Surface {
     /// Main light pane.
@@ -274,6 +301,21 @@ impl Skin {
         p.rect_stroke(rect.shrink(inset), rr, Stroke::new(width, color));
     }
 
+    /// Static HUD scanlines for dark Y2K surfaces only. Never behind light-panel text.
+    fn scanlines(&self, p: &Painter, rect: Rect, color: Color32) {
+        let area = rect.shrink2(Vec2::new(1.5, 2.0)).intersect(p.clip_rect());
+        if area.height() < 4.0 || area.width() < 4.0 {
+            return;
+        }
+        let clip = p.with_clip_rect(area);
+        let s = Stroke::new(1.0_f32, color);
+        let mut y = area.min.y + 3.0;
+        while y < area.max.y {
+            clip.line_segment([Pos2::new(area.min.x, y), Pos2::new(area.max.x, y)], s);
+            y += 3.0;
+        }
+    }
+
     /// Paints the material for a surface kind.
     pub fn surface(&self, p: &Painter, rect: Rect, radius: f32, kind: Surface) {
         if !rect.is_positive() {
@@ -292,8 +334,8 @@ impl Skin {
             }
             (StyleId::Y2k, Surface::Panel) => {
                 self.shadow(p, rect, r, Vec2::new(6.0, 6.0), 0.0, t.shadow);
-                p.rect_filled(rect, r, rgb(198, 205, 214));
-                self.top_cap(p, rect, r, 0.44, alpha(t.panel_hi, 215));
+                p.rect_filled(rect, r, rgb(186, 194, 204));
+                self.top_cap(p, rect, r, 0.36, alpha(t.panel_hi, 205));
                 // Chrome horizon: bright band over a dark band.
                 let y0 = rect.min.y + rect.height() * 0.40;
                 let y1 = rect.min.y + rect.height() * 0.50;
@@ -332,6 +374,9 @@ impl Skin {
                 self.top_cap(p, rect, r, 0.42, alpha(Color32::WHITE, 120));
                 self.bottom_cap(p, rect, r, 0.28, alpha(t.bg_b, 30));
                 self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 205));
+                // Aqua-style inner glow: a second white rim 3 px inside the glass edge.
+                self.edge(p, rect, r, 3.0, 1.0, alpha(Color32::WHITE, 115));
+                self.edge(p, rect, r, 2.2, 1.0, alpha(t.accent_deep, 30));
             }
 
             // ---------------- CARD ----------------
@@ -361,6 +406,7 @@ impl Skin {
                 p.rect_filled(rect, r, alpha(Color32::WHITE, 186));
                 self.top_cap(p, rect, r, 0.46, alpha(Color32::WHITE, 140));
                 self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 225));
+                self.edge(p, rect, r, 2.5, 1.0, alpha(Color32::WHITE, 125));
             }
 
             // ---------------- WELL ----------------
@@ -372,6 +418,7 @@ impl Skin {
             (StyleId::Y2k, Surface::Well) => {
                 p.rect_filled(rect, r, t.well);
                 self.top_cap(p, rect, r, 0.4, alpha(rgb(0, 0, 0), 120));
+                self.scanlines(p, rect, alpha(t.accent_hi, 13));
                 self.edge(p, rect, r, 0.5, 1.0, alpha(t.accent_hi, 70));
                 self.edge(p, rect, r, 2.0, 1.0, alpha(t.accent_hi, 22));
             }
@@ -398,6 +445,7 @@ impl Skin {
                 p.rect_filled(rect, r, rgb(5, 9, 14));
                 self.top_cap(p, rect, r, 0.36, alpha(rgb(28, 46, 62), 235));
                 self.bottom_cap(p, rect, r, 0.3, alpha(rgb(2, 5, 8), 200));
+                self.scanlines(p, rect, alpha(t.accent_hi, 11));
                 self.edge(p, rect, r, 0.5, 1.0, alpha(t.accent_hi, 80));
                 self.edge(p, rect, r, 1.5, 1.0, alpha(t.accent_hi, 26));
                 self.brackets(p, rect.shrink(5.0), alpha(t.accent_hi, 220), 12.0, 1.8);
@@ -416,6 +464,7 @@ impl Skin {
                 self.top_cap(p, rect, r, 0.2, alpha(Color32::WHITE, 26));
                 self.bottom_cap(p, rect, r, 0.3, alpha(rgb(2, 28, 40), 90));
                 self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 115));
+                self.edge(p, rect, r, 3.0, 1.0, alpha(Color32::WHITE, 55));
             }
 
             // ---------------- DARK WELL ----------------
@@ -428,6 +477,7 @@ impl Skin {
             (StyleId::Y2k, Surface::DarkWell) => {
                 p.rect_filled(rect, r, rgb(4, 8, 12));
                 self.top_cap(p, rect, r, 0.34, alpha(rgb(0, 0, 0), 150));
+                self.scanlines(p, rect, alpha(t.accent_hi, 12));
                 self.edge(p, rect, r, 0.5, 1.0, alpha(t.accent_hi, 48));
             }
             (StyleId::McBling, Surface::DarkWell) => {
@@ -468,6 +518,7 @@ impl Skin {
                 p.rect_filled(rect, r, alpha(Color32::WHITE, 185));
                 self.top_cap(p, rect, r, 0.52, alpha(Color32::WHITE, 150));
                 self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 230));
+                self.edge(p, rect, r, 2.0, 1.0, alpha(Color32::WHITE, 115));
             }
 
             // ---------------- ACTIVE CHIP / NAV ----------------
@@ -486,7 +537,7 @@ impl Skin {
                     Pos2::new(rect.min.x + 6.0, rect.max.y - 4.0),
                     Pos2::new(rect.max.x - 6.0, rect.max.y - 1.5),
                 );
-                p.rect_filled(bar, Rounding::ZERO, t.gold);
+                p.rect_filled(bar, Rounding::ZERO, t.accent_hi);
             }
             (StyleId::McBling, Surface::ChipOn) => {
                 self.shadow(p, rect, r, Vec2::new(0.0, 4.0), 9.0, alpha(t.red.to_opaque(), 110));
@@ -496,9 +547,11 @@ impl Skin {
             }
             (StyleId::Aero, Surface::ChipOn) => {
                 self.shadow(p, rect, r, Vec2::new(0.0, 5.0), 12.0, alpha(t.accent_deep.to_opaque(), 95));
-                p.rect_filled(rect, r, t.accent);
-                self.top_cap(p, rect, r, 0.48, alpha(Color32::WHITE, 82));
-                self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 150));
+                p.rect_filled(rect, r, t.accent_deep);
+                self.top_cap(p, rect, r, 0.48, alpha(t.accent, 155));
+                self.top_cap(p, rect, r, 0.16, alpha(Color32::WHITE, 90));
+                self.bottom_cap(p, rect, r, 0.25, alpha(rgb(4, 44, 72), 90));
+                self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 160));
             }
 
             // ---------------- ACCENT PILL ----------------
@@ -508,19 +561,23 @@ impl Skin {
                 self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 25));
             }
             (StyleId::Y2k, Surface::AccentPill) => {
-                p.rect_filled(rect, r, t.accent);
-                self.top_cap(p, rect, r, 0.46, alpha(Color32::WHITE, 90));
-                self.edge(p, rect, r, 0.5, 1.0, alpha(rgb(0, 0, 0), 150));
+                // Ice cyan keeps acid lime for the one primary action on screen.
+                p.rect_filled(rect, r, t.accent_hi);
+                self.top_cap(p, rect, r, 0.46, alpha(Color32::WHITE, 130));
+                self.bottom_cap(p, rect, r, 0.26, alpha(t.accent_deep, 110));
+                self.edge(p, rect, r, 0.5, 1.0, alpha(rgb(4, 26, 40), 160));
             }
             (StyleId::McBling, Surface::AccentPill) => {
-                p.rect_filled(rect, r, t.accent);
-                self.top_cap(p, rect, r, 0.48, alpha(Color32::WHITE, 75));
+                // Deep pink base + bright pink gloss: white text passes WCAG AA (5.9:1).
+                p.rect_filled(rect, r, t.accent_deep);
+                self.top_cap(p, rect, r, 0.5, alpha(t.accent, 150));
                 self.edge(p, rect, r, 0.5, 1.4, t.gold);
             }
             (StyleId::Aero, Surface::AccentPill) => {
-                p.rect_filled(rect, r, t.accent);
-                self.top_cap(p, rect, r, 0.5, alpha(Color32::WHITE, 96));
-                self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 130));
+                // Deep aqua base + bright cyan gloss: white text passes WCAG AA (5.9:1).
+                p.rect_filled(rect, r, t.accent_deep);
+                self.top_cap(p, rect, r, 0.5, alpha(t.accent, 170));
+                self.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 150));
             }
 
             // ---------------- INSET BAR ----------------
@@ -587,10 +644,12 @@ pub fn display_title(ui: &mut Ui, skin: &Skin, text: &str, size: f32, color: Col
     let font = skin.font(Role::Display, size);
     if skin.style == StyleId::McBling {
         // Offset shadow layer first, then the bright face.
-        let shadow_font = font.clone();
-        let shadow_galley = ui.painter().layout(text.to_owned(), shadow_font, alpha(skin.theme.red, 115), width);
+        let rim_galley = ui.painter().layout(text.to_owned(), font.clone(), alpha(Color32::WHITE, 215), width);
+        let shadow_galley = ui.painter().layout(text.to_owned(), font.clone(), alpha(skin.theme.red, 150), width);
         let h = shadow_galley.size().y + 2.0;
         let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, h), Sense::hover());
+        // White rim first, then the red offset shadow, then the bright face.
+        ui.painter().galley(rect.min + Vec2::new(2.1, 2.1), rim_galley, Color32::TRANSPARENT);
         ui.painter().galley(rect.min + Vec2::new(1.5, 1.5), shadow_galley, Color32::TRANSPARENT);
         let face = ui.painter().layout(text.to_owned(), font, color, width);
         ui.painter().galley(rect.min, face, color);
@@ -634,26 +693,30 @@ pub fn button(
         _ => h * 0.5,
     };
 
-    let (bg, fg, radius) = match kind {
-        BtnKind::Primary => {
-            let base = match skin.style {
-                StyleId::Y2k => t.accent,
-                StyleId::McBling => t.accent,
-                _ => t.accent,
-            };
-            (base, t.accent_on, radius)
-        }
-        BtnKind::Dark => (t.dark, t.on_dark, radius),
-        BtnKind::Soft => (mix(t.panel, t.panel_hi, 0.5), t.ink, radius),
-        BtnKind::Ghost => (Color32::TRANSPARENT, t.accent_deep, radius),
-        BtnKind::Chip => (t.panel_hi, t.ink_2, radius.min(t.r_ctl).max(t.r_sm)),
-        BtnKind::ChipOn => (t.dark, t.on_dark, radius.min(t.r_ctl).max(t.r_sm)),
+    // Primary fills use accent_deep on McBling and Aero so white text passes WCAG AA.
+    let bg = match kind {
+        BtnKind::Primary => match skin.style {
+            StyleId::McBling | StyleId::Aero => t.accent_deep,
+            _ => t.accent,
+        },
+        BtnKind::Dark => t.dark,
+        BtnKind::Soft => mix(t.panel, t.panel_hi, 0.5),
+        BtnKind::Ghost => Color32::TRANSPARENT,
+        BtnKind::Chip => t.panel_hi,
+        BtnKind::ChipOn => t.dark,
+    };
+    let fg = match kind {
+        BtnKind::Primary => t.accent_on,
+        BtnKind::Dark | BtnKind::ChipOn => t.on_dark,
+        BtnKind::Soft => t.ink,
+        BtnKind::Chip => t.ink_2,
+        BtnKind::Ghost => t.accent_deep,
     };
 
     let p = ui.painter();
+    let r = skin.round(radius);
     match kind {
         BtnKind::Primary => {
-            // Accent button.
             let fill = if pressed {
                 mix(bg, Color32::BLACK, 0.16)
             } else if hovered {
@@ -661,42 +724,84 @@ pub fn button(
             } else {
                 bg
             };
-            let r = skin.round(radius);
             match skin.style {
                 StyleId::Neu => {
-                    skin.shadow(p, rect, r, Vec2::new(4.0, 5.0), 10.0, alpha(t.accent_deep.to_opaque(), 120));
-                    p.rect_filled(rect, r, fill);
-                    skin.top_cap(p, rect, r, 0.46, alpha(Color32::WHITE, 38));
-                    skin.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 30));
+                    if pressed {
+                        // Pressed = sunken into the clay.
+                        p.rect_filled(rect, r, mix(bg, Color32::BLACK, 0.10));
+                        skin.top_cap(p, rect, r, 0.5, alpha(rgb(60, 20, 5), 80));
+                        skin.bottom_cap(p, rect, r, 0.28, alpha(rgb(255, 200, 170), 42));
+                        skin.edge(p, rect, r, 0.5, 1.0, alpha(rgb(80, 26, 8), 95));
+                    } else {
+                        skin.shadow(p, rect, r, Vec2::new(4.0, 5.0), 10.0, alpha(t.accent_deep.to_opaque(), 120));
+                        p.rect_filled(rect, r, fill);
+                        skin.top_cap(p, rect, r, 0.46, alpha(Color32::WHITE, 38));
+                        skin.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 30));
+                    }
                 }
                 StyleId::Y2k => {
                     skin.shadow(p, rect, r, Vec2::new(3.0, 3.0), 0.0, alpha(rgb(0, 0, 0), 170));
                     p.rect_filled(rect, r, fill);
-                    skin.top_cap(p, rect, r, 0.46, alpha(Color32::WHITE, 100));
+                    skin.top_cap(p, rect, r, 0.46, alpha(Color32::WHITE, if pressed { 60 } else { 100 }));
                     skin.edge(p, rect, r, 0.5, 1.0, alpha(rgb(0, 0, 0), 170));
                 }
                 StyleId::McBling => {
-                    skin.shadow(p, rect, r, Vec2::new(0.0, 4.0), 9.0, alpha(t.accent_deep.to_opaque(), 110));
+                    skin.shadow(
+                        p,
+                        rect,
+                        r,
+                        Vec2::new(0.0, if pressed { 2.0 } else { 4.0 }),
+                        if pressed { 4.0 } else { 9.0 },
+                        alpha(t.accent_deep.to_opaque(), 110),
+                    );
                     p.rect_filled(rect, r, fill);
-                    skin.top_cap(p, rect, r, 0.5, alpha(Color32::WHITE, 80));
+                    // Bright pink gloss over the deep pink base keeps white text readable.
+                    skin.top_cap(p, rect, r, 0.5, alpha(t.accent, if pressed { 60 } else { 135 }));
+                    skin.bottom_cap(p, rect, r, 0.24, alpha(rgb(80, 6, 40), 70));
                     skin.edge(p, rect, r, 0.5, 1.5, t.gold);
                 }
                 StyleId::Aero => {
-                    skin.shadow(p, rect, r, Vec2::new(0.0, 5.0), 12.0, alpha(t.accent_deep.to_opaque(), 105));
+                    skin.shadow(
+                        p,
+                        rect,
+                        r,
+                        Vec2::new(0.0, if pressed { 2.0 } else { 5.0 }),
+                        if pressed { 5.0 } else { 12.0 },
+                        alpha(rgb(6, 50, 80), 105),
+                    );
                     p.rect_filled(rect, r, fill);
-                    skin.top_cap(p, rect, r, 0.5, alpha(Color32::WHITE, 105));
-                    skin.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 140));
+                    let gloss = if pressed { 70 } else if hovered { 175 } else { 140 };
+                    skin.top_cap(p, rect, r, 0.5, alpha(t.accent, gloss));
+                    skin.top_cap(p, rect, r, 0.18, alpha(Color32::WHITE, if pressed { 40 } else { 110 }));
+                    if !pressed {
+                        skin.bottom_cap(p, rect, r, 0.26, alpha(rgb(4, 44, 72), 95));
+                        // Specular dot: the gel highlight.
+                        let dot = Pos2::new(rect.min.x + h * 0.42, rect.min.y + h * 0.27);
+                        p.circle_filled(dot, (h * 0.075).max(1.5), alpha(Color32::WHITE, 150));
+                    }
+                    skin.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 160));
                 }
             }
         }
         BtnKind::Dark => {
-            let r = skin.round(radius);
-            let fill = if hovered { mix(t.dark, Color32::WHITE, 0.08) } else { t.dark };
+            let fill = if pressed {
+                mix(t.dark, Color32::BLACK, 0.2)
+            } else if hovered {
+                mix(t.dark, Color32::WHITE, 0.08)
+            } else {
+                t.dark
+            };
             match skin.style {
                 StyleId::Neu => {
-                    skin.shadow(p, rect, r, Vec2::new(4.0, 5.0), 10.0, alpha(t.shadow.to_opaque(), 140));
-                    p.rect_filled(rect, r, fill);
-                    skin.top_cap(p, rect, r, 0.45, alpha(Color32::WHITE, 18));
+                    if pressed {
+                        p.rect_filled(rect, r, mix(t.dark, Color32::WHITE, 0.06));
+                        skin.top_cap(p, rect, r, 0.5, alpha(rgb(0, 0, 0), 120));
+                        skin.edge(p, rect, r, 0.5, 1.0, alpha(Color32::WHITE, 16));
+                    } else {
+                        skin.shadow(p, rect, r, Vec2::new(4.0, 5.0), 10.0, alpha(t.shadow.to_opaque(), 140));
+                        p.rect_filled(rect, r, fill);
+                        skin.top_cap(p, rect, r, 0.45, alpha(Color32::WHITE, 18));
+                    }
                 }
                 StyleId::Y2k => {
                     skin.shadow(p, rect, r, Vec2::new(3.0, 3.0), 0.0, alpha(rgb(0, 0, 0), 150));
@@ -718,37 +823,57 @@ pub fn button(
                 }
             }
         }
-        BtnKind::Soft => {
-            let r = skin.round(radius);
-            if skin.style == StyleId::Y2k {
-                skin.surface(p, rect, 4.0, Surface::Chip);
-            } else if skin.style == StyleId::McBling {
-                skin.surface(p, rect, radius, Surface::Chip);
-            } else if skin.style == StyleId::Aero {
-                skin.surface(p, rect, radius, Surface::Chip);
+        BtnKind::Soft | BtnKind::Chip => {
+            if pressed {
+                match skin.style {
+                    StyleId::Neu => {
+                        // Pressed = sunken well (raised/sunken contract).
+                        p.rect_filled(rect, r, t.well);
+                        skin.top_cap(p, rect, r, 0.5, alpha(rgb(120, 130, 145), 54));
+                        skin.edge(p, rect, r, 0.5, 1.0, alpha(rgb(120, 130, 145), 60));
+                        skin.edge(p, rect, r, 2.0, 1.0, alpha(Color32::WHITE, 60));
+                    }
+                    StyleId::Y2k => {
+                        skin.surface(p, rect, radius, Surface::Chip);
+                        p.rect_filled(rect, r, alpha(rgb(0, 0, 0), 34));
+                    }
+                    StyleId::McBling => {
+                        skin.surface(p, rect, radius, Surface::Chip);
+                        p.rect_filled(rect, r, alpha(t.accent_deep, 34));
+                    }
+                    StyleId::Aero => {
+                        skin.surface(p, rect, radius, Surface::Chip);
+                        p.rect_filled(rect, r, alpha(t.accent_deep, 36));
+                    }
+                }
             } else {
                 skin.surface(p, rect, radius, Surface::Chip);
+                if hovered {
+                    let tint = match skin.style {
+                        StyleId::Neu => alpha(Color32::WHITE, 42),
+                        StyleId::Y2k => alpha(Color32::WHITE, 36),
+                        StyleId::McBling => alpha(t.accent_soft, 70),
+                        StyleId::Aero => alpha(Color32::WHITE, 60),
+                    };
+                    p.rect_filled(rect, r, tint);
+                }
             }
-            let _ = r;
         }
         BtnKind::Ghost => {
             if hovered || pressed {
-                p.rect_filled(rect, skin.round(radius), alpha(t.accent, if pressed { 32 } else { 20 }));
+                p.rect_filled(rect, r, alpha(t.accent, if pressed { 32 } else { 20 }));
             }
-        }
-        BtnKind::Chip => {
-            skin.surface(p, rect, radius, Surface::Chip);
         }
         BtnKind::ChipOn => {
             skin.surface(p, rect, radius, Surface::ChipOn);
+            if hovered {
+                p.rect_filled(rect, r, alpha(Color32::WHITE, 14));
+            }
+            if pressed {
+                p.rect_filled(rect, r, alpha(Color32::BLACK, 34));
+            }
         }
     }
-
-    let fg = match kind {
-        BtnKind::Primary => t.accent_on,
-        BtnKind::Dark | BtnKind::ChipOn => t.on_dark,
-        _ => fg,
-    };
 
     let content_w = galley.size().x + if icon.is_some() { icon_size + gap } else { 0.0 };
     let start_x = rect.center().x - content_w * 0.5;
@@ -764,6 +889,33 @@ pub fn button(
     let text_pos = Pos2::new(text_x, center_y - galley.size().y * 0.5);
     ui.painter().galley(text_pos, galley, fg);
 
+    // Y2K: a single specular sweep on hover. Static band when "Animate surfaces" is off.
+    if skin.style == StyleId::Y2k && !matches!(kind, BtnKind::Ghost) {
+        let travel = if skin.animate {
+            ui.ctx().animate_bool_with_time(resp.id.with("sweep"), hovered, 0.16)
+        } else if hovered {
+            0.5
+        } else {
+            0.0
+        };
+        if travel > 0.001 {
+            let hh = rect.height();
+            let x = rect.min.x - hh + travel * (rect.width() + hh * 2.2);
+            let bw = (hh * 0.38).max(5.0);
+            let skew = hh * 0.55;
+            let poly = vec![
+                Pos2::new(x, rect.max.y),
+                Pos2::new(x + bw, rect.max.y),
+                Pos2::new(x + bw + skew, rect.min.y),
+                Pos2::new(x + skew, rect.min.y),
+            ];
+            let cp = p.with_clip_rect(rect.intersect(p.clip_rect()));
+            cp.add(egui::Shape::convex_polygon(poly, alpha(Color32::WHITE, 30), Stroke::NONE));
+        }
+    }
+    if resp.has_focus() {
+        focus_ring(p, rect, radius, skin.style, t.focus);
+    }
     if hovered {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
     }
@@ -843,6 +995,9 @@ pub fn switch(ui: &mut Ui, skin: &Skin, on: bool) -> Response {
         }
     }
 
+    if resp.has_focus() {
+        focus_ring(p, rect, track_r.nw, skin.style, t.focus);
+    }
     if resp.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
     }

@@ -453,8 +453,13 @@ impl App {
         }
         self.toast_overlay(ctx);
 
-        if self.style.has_shader() && self.animate && self.shot.is_none() {
-            ctx.request_repaint();
+        if self.shot.is_none() {
+            if self.style.has_shader() && self.animate {
+                ctx.request_repaint();
+            } else if self.style == StyleId::McBling && self.animate {
+                // Sparkles twinkle on a slow tick, so no 60 fps repaint is needed.
+                ctx.request_repaint_after(Duration::from_millis(60));
+            }
         }
         if self.toast.is_some() {
             ctx.request_repaint_after(Duration::from_millis(120));
@@ -759,6 +764,9 @@ impl App {
                         skin.font(Role::Semi, 12.5),
                         fg,
                     );
+                    if resp.has_focus() {
+                        paint::focus_ring(ui.painter(), rect, radius, skin.style, t.focus);
+                    }
                     if resp.clicked() {
                         self.view = view;
                     }
@@ -771,21 +779,48 @@ impl App {
                 // Bottom block: appearance card above a footer pinned to the bottom.
                 let remaining = ui.available_height();
                 ui.add_space((remaining - 212.0 - 26.0).max(8.0));
+                let ap_top = ui.cursor().top();
                 paint::text_block(&mut ui, skin.font(Role::Mono, 7.5), label_color, "APPEARANCE", w);
+                if skin.style == StyleId::McBling {
+                    // "xoxo" seal: a small sticker on the label row, out of every text column.
+                    paint::text_at(
+                        &p,
+                        Rect::from_min_size(Pos2::new(inner.min.x, ap_top - 1.0), Vec2::new(w, 12.0)),
+                        Align2::RIGHT_CENTER,
+                        "xoxo",
+                        skin.font(Role::Display, 11.0),
+                        t.accent_deep,
+                    );
+                }
                 ui.add_space(6.0);
                 let meta = self.style.meta();
                 let card = skin.card_frame(16.0, 10.0).show(&mut ui, |ui| {
                     let inner_w = ui.available_width();
                     let (preview, _) = ui.allocate_exact_size(Vec2::new(inner_w, 42.0), Sense::hover());
                     paint::preview_art(ui.painter(), preview, self.style, self.time);
+                    if skin.style == StyleId::McBling {
+                        // Gold star sticker on the active style card.
+                        let c = Pos2::new(preview.max.x - 13.0, preview.min.y + 13.0);
+                        ui.painter().circle_filled(c, 9.0, t.gold);
+                        ui.painter().circle_stroke(c, 8.5, Stroke::new(1.2_f32, Color32::WHITE));
+                        icons::paint(ui.painter(), Icon::Star, Rect::from_center_size(c, Vec2::splat(11.0)), t.ink, 1.6);
+                    }
                     ui.add_space(6.0);
-                    paint::text_block(ui, skin.font(Role::Display, 13.5), t.ink, meta.name, inner_w);
+                    if skin.style == StyleId::McBling {
+                        // Script display type is hard to read at 2 lines and small sizes; Fredoka Semi stays clear.
+                        paint::text_block(ui, skin.font(Role::Semi, 13.0), t.ink, meta.name, inner_w);
+                    } else {
+                        paint::text_block(ui, skin.font(Role::Display, 13.5), t.ink, meta.name, inner_w);
+                    }
                     ui.add_space(1.0);
                     paint::text_block(ui, skin.font(Role::Mono, 7.0), t.accent_deep, &meta.era.to_uppercase(), inner_w);
                     ui.add_space(3.0);
                     paint::text_block(ui, skin.font(Role::Body, 10.0), t.muted, "Change style in Settings", inner_w);
                 });
                 let click = ui.interact(card.response.rect, ui.id().with("style_card"), Sense::click());
+                if click.has_focus() {
+                    paint::focus_ring(ui.painter(), card.response.rect, 16.0, skin.style, t.focus);
+                }
                 if click.clicked() {
                     self.settings_open = true;
                 }
@@ -908,7 +943,12 @@ impl App {
                         for i in 0..22 {
                             let fx = ((i * 73) % 97) as f32 / 97.0;
                             let fy = ((i * 41) % 53) as f32 / 53.0;
-                            let tw = 0.5 + 0.5 * ((self.time as f32) * 1.7 + i as f32 * 1.3).sin();
+                            // Twinkle only when surfaces are animated.
+                            let tw = if self.animate {
+                                0.5 + 0.5 * ((self.time as f32) * 1.7 + i as f32 * 1.3).sin()
+                            } else {
+                                0.66
+                            };
                             let size = 6.0 + (i % 3) as f32 * 3.0 + tw * 2.0;
                             let center = Pos2::new(full.min.x + fx * full.width(), full.min.y + fy * full.height());
                             let color = if i % 4 == 0 { rgb(255, 255, 255) } else if i % 4 == 1 { rgb(255, 212, 71) } else { rgb(255, 120, 190) };

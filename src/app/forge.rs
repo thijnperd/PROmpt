@@ -258,7 +258,9 @@ impl App {
         );
         let pill = Rect::from_min_size(Pos2::new(row.max.x - 56.0, row.center().y - 10.0), Vec2::new(56.0, 20.0));
         skin.surface(&p, pill, if skin.style == StyleId::Y2k { 3.0 } else { 10.0 }, Surface::Chip);
-        p.circle_filled(Pos2::new(pill.min.x + 13.0, pill.center().y), 3.0, t.accent);
+        // Y2K keeps acid lime for the primary action; the live dot goes ice cyan.
+        let live_dot = if skin.style == StyleId::Y2k { t.accent_hi } else { t.accent };
+        p.circle_filled(Pos2::new(pill.min.x + 13.0, pill.center().y), 3.0, live_dot);
         paint::text_at(
             &p,
             Rect::from_min_size(Pos2::new(pill.min.x + 21.0, pill.min.y), Vec2::new(34.0, pill.height())),
@@ -327,7 +329,7 @@ impl App {
         );
         if has_raw {
             let mut rui = child_ui_layout(&mut ui, meta_rect, egui::Layout::right_to_left(Align::Center));
-            if paint::button(&mut rui, &skin, "Clear", Some(Icon::Trash), BtnKind::Ghost, 22.0, 10.5).clicked() {
+            if paint::button(&mut rui, &skin, "Clear", Some(Icon::Trash), BtnKind::Ghost, 24.0, 10.5).clicked() {
                 self.raw.clear();
                 self.mark_dirty();
             }
@@ -604,6 +606,9 @@ impl App {
             ]
         };
         p.add(egui::Shape::line(chev, Stroke::new(1.6_f32, t.accent_hi)));
+        if resp.has_focus() {
+            paint::focus_ring(&p, foot, t.r_md, skin.style, t.focus);
+        }
         if resp.clicked() {
             self.show_upgrades = !self.show_upgrades;
         }
@@ -738,10 +743,11 @@ impl App {
                     let active = self.preset_id == preset.id;
                     let idle_preset = if skin.style == StyleId::Y2k { t.on_dark_body } else { t.ink_2 };
                     let resp = ui.interact(br, ui.id().with(("preset", &preset.id)), Sense::click());
+                    let seg_r = if skin.style == StyleId::Y2k { 3.0 } else { 10.0 };
                     if active {
-                        skin.surface(ui.painter(), br, if skin.style == StyleId::Y2k { 3.0 } else { 10.0 }, Surface::ChipOn);
+                        skin.surface(ui.painter(), br, seg_r, Surface::ChipOn);
                     } else if resp.hovered() {
-                        ui.painter().rect_filled(br, Rounding::same(10.0), alpha(t.accent, 26));
+                        ui.painter().rect_filled(br, Rounding::same(seg_r), alpha(t.accent, 26));
                     }
                     paint::text_at(
                         ui.painter(),
@@ -751,6 +757,9 @@ impl App {
                         skin.font(Role::Semi, 10.5),
                         if active { t.on_dark } else { idle_preset },
                     );
+                    if resp.has_focus() {
+                        paint::focus_ring(ui.painter(), br, seg_r, skin.style, t.focus);
+                    }
                     if resp.clicked() {
                         self.toggles = db.toggles_for_preset(&preset.id);
                         self.mark_dirty();
@@ -910,6 +919,9 @@ impl App {
             label_color,
         );
         p.galley(Pos2::new(tx, rect.min.y + pad + 19.0), desc_g, desc_color);
+        if resp.has_focus() {
+            paint::focus_ring(p, rect, t.r_md, skin.style, t.focus);
+        }
 
         // Switch
         let sw_rect = Rect::from_min_size(Pos2::new(rect.max.x - pad - sw_w, rect.center().y - 13.0), Vec2::new(sw_w, 26.0));

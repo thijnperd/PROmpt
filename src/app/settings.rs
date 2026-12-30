@@ -19,7 +19,7 @@ impl App {
             .order(egui::Order::Foreground)
             .fixed_pos(screen.min)
             .show(ctx, |ui| {
-                let (rect, resp) = ui.allocate_exact_size(screen.size(), Sense::click());
+                let (rect, resp) = ui.allocate_exact_size(screen.size(), Sense { click: true, drag: false, focusable: false });
                 ui.painter().rect_filled(rect, Rounding::ZERO, alpha(rgb(6, 8, 12), 150));
                 if resp.clicked() {
                     self.settings_open = false;
@@ -35,7 +35,7 @@ impl App {
             .order(egui::Order::Foreground)
             .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| {
-                let (panel, _bg) = ui.allocate_exact_size(Vec2::new(pw, ph), Sense::click());
+                let (panel, _bg) = ui.allocate_exact_size(Vec2::new(pw, ph), Sense { click: true, drag: false, focusable: false });
                 let p = ui.painter().clone();
                 skin.surface(&p, panel, t.r_xl, Surface::Panel);
                 if skin.style == StyleId::Aero {
@@ -137,6 +137,9 @@ impl App {
                             let badge = Rect::from_min_size(Pos2::new(preview.max.x - bw - 6.0, preview.min.y + 6.0), Vec2::new(bw, 18.0));
                             skin.surface(&p, badge, 9.0, Surface::AccentPill);
                             paint::text_at(&p, badge, Align2::CENTER_CENTER, label, skin.font(Role::MonoBold, 7.0), t.accent_on);
+                        }
+                        if resp.has_focus() {
+                            paint::focus_ring(&p, tr, 16.0, skin.style, t.focus);
                         }
                         if resp.clicked() {
                             self.set_style(style);

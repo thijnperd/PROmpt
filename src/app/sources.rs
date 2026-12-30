@@ -269,6 +269,9 @@ impl App {
             ui.add_space(4.0);
             let tr = paint::display_title(ui, skin, &source.title, 14.5, t.ink, w);
             let click = ui.interact(tr.rect, ui.id().with(("src_title", &source.id)), Sense::click());
+            if click.has_focus() {
+                paint::focus_ring(&p, tr.rect, 6.0, skin.style, t.focus);
+            }
             if click.clicked() {
                 open_url(&source.url);
             }

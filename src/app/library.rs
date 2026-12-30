@@ -10,7 +10,7 @@ use crate::app::{child_ui, child_ui_layout, open_url, App, LibTab, View};
 use crate::data::{short_org, CustomDirective, Habit, Template};
 use crate::fonts::Role;
 use crate::icons::{self, Icon};
-use crate::paint::{self, alpha, BtnKind, Skin, Surface};
+use crate::paint::{self, alpha, rgb, BtnKind, Skin, Surface};
 use crate::theme::StyleId;
 
 /// Search well shared by the Mega Library and Sources toolbars.
@@ -83,10 +83,11 @@ impl App {
                 Vec2::new(bw, rect.height() - pad * 2.0),
             );
             let resp = ui.interact(br, ui.id().with(("seg", rect.min.x as i32, i)), Sense::click());
+            let seg_r = if radius > 8.0 { radius - 2.0 } else { 3.0 };
             if *active {
-                skin.surface(&p, br, if radius > 8.0 { radius - 2.0 } else { 3.0 }, Surface::ChipOn);
+                skin.surface(&p, br, seg_r, Surface::ChipOn);
             } else if resp.hovered() {
-                p.rect_filled(br, Rounding::same(10.0), alpha(t.accent, 24));
+                p.rect_filled(br, Rounding::same(seg_r), alpha(t.accent, 24));
             }
             let (idle_fg, idle_count) = if skin.style == StyleId::Y2k { (t.on_dark_body, t.on_dark_muted) } else { (t.ink_2, t.muted) };
             let fg = if *active { t.on_dark } else { idle_fg };
@@ -100,6 +101,9 @@ impl App {
                     (skin.font(Role::Mono, 8.0), count_fg, format!("{count}")),
                 ],
             );
+            if resp.has_focus() {
+                paint::focus_ring(&p, br, seg_r, skin.style, t.focus);
+            }
             if resp.clicked() {
                 *clicked = Some(i);
             }
@@ -249,7 +253,33 @@ impl App {
                 (line, Vec::new(), list)
             }
         };
+        let res_top = tui.cursor().top();
         paint::text_block(&mut tui, skin.font(Role::Mono, 7.5), t.muted, &result_line, tw);
+        if skin.style == StyleId::McBling {
+            // Sticker count chip with a heart, sitting on the result row.
+            let label = format!("{} habits · {} templates", self.db.habits.len(), self.db.templates.len());
+            let font = skin.font(Role::Semi, 9.5);
+            let lw = paint::text_width(&tui, font.clone(), &label);
+            let cw = lw + 34.0;
+            let chip = Rect::from_min_size(Pos2::new(inner.max.x - cw, res_top - 5.0), Vec2::new(cw, 19.0));
+            p.rect_filled(chip, Rounding::same(9.5), rgb(255, 232, 246));
+            p.rect_stroke(chip, Rounding::same(9.5), Stroke::new(1.2_f32, alpha(t.accent, 190)));
+            icons::paint(
+                &p,
+                Icon::Heart,
+                Rect::from_center_size(Pos2::new(chip.min.x + 13.0, chip.center().y), Vec2::splat(11.0)),
+                t.accent,
+                1.7,
+            );
+            paint::text_at(
+                &p,
+                Rect::from_min_size(Pos2::new(chip.min.x + 22.0, chip.min.y), Vec2::new(lw + 4.0, 19.0)),
+                Align2::LEFT_CENTER,
+                &label,
+                font,
+                t.accent_deep,
+            );
+        }
 
         // Cards below
         let cards = Rect::from_min_max(Pos2::new(area.min.x, tb.max.y + 12.0), area.max);
@@ -404,7 +434,7 @@ impl App {
                     paint::text_block(ui, skin.font(Role::Mono, 7.5), t.muted, "SOURCES", 54.0);
                 }
                 for (label, url) in &sources {
-                    if paint::button(ui, skin, label, Some(Icon::External), BtnKind::Soft, 22.0, 9.0).clicked() {
+                    if paint::button(ui, skin, label, Some(Icon::External), BtnKind::Soft, 24.0, 9.0).clicked() {
                         open_url(url);
                     }
                 }
