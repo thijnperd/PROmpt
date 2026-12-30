@@ -868,23 +868,8 @@ impl App {
                 ui.add_space(56.0);
             });
         // Bottom fade: the list continues below the fold, so the cut row fades into the pane fill.
-        const FADE_H: f32 = 48.0;
         let fade_w = (w - 12.0).max(0.0);
-        let fade_c = match skin.style {
-            StyleId::Y2k => rgb(171, 179, 190),
-            StyleId::McBling => rgb(255, 227, 242),
-            StyleId::Aero => rgb(170, 216, 235),
-            _ => t.panel,
-        };
-        for i in 0..16 {
-            let k = (i as f32 + 1.0) / 16.0;
-            let y0 = list_top + rest_h - FADE_H + i as f32 * (FADE_H / 16.0);
-            p.rect_filled(
-                Rect::from_min_max(Pos2::new(inner.min.x, y0), Pos2::new(inner.min.x + fade_w, y0 + FADE_H / 16.0 + 0.1)),
-                Rounding::ZERO,
-                alpha(fade_c, (k * k * 252.0) as u8),
-            );
-        }
+        paint::list_fade(&p, inner.min.x, fade_w, list_top + rest_h, paint::pane_fade_color(&skin));
     }
 
     fn toggle_row(&mut self, ui: &mut Ui, skin: &Skin, def: &ToggleDef, width: f32) {

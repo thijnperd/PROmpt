@@ -281,17 +281,22 @@ impl App {
             );
         }
 
-        // Cards below
-        // Y2K and Aero keep the scroll bar inside the content edge, clear of the outer frame.
-        let right_inset = if matches!(skin.style, StyleId::Y2k | StyleId::Aero) { 10.0 } else { 0.0 };
-        let cards = Rect::from_min_max(Pos2::new(area.min.x, tb.max.y + 12.0), Pos2::new(area.max.x - right_inset, area.max.y));
-        let mut cui = child_ui(ui, cards);
+        // Cards sit inside a content pane, so the scroll bar stays inside the pane edge.
+        let pane = Rect::from_min_max(Pos2::new(area.min.x, tb.max.y + 12.0), area.max);
+        skin.surface(&p, pane, t.r_xl, Surface::Panel);
+        let pin = pane.shrink2(Vec2::new(16.0, 16.0));
+        let mut cui = child_ui(ui, pin);
         cui.spacing_mut().item_spacing = Vec2::new(0.0, 0.0);
         ScrollArea::vertical()
             .id_salt("library_scroll")
+            .max_height(pin.height())
             .auto_shrink([false, false])
             .show(&mut cui, |ui| {
+                // Use the scroll viewport width (already minus the bar gutter) so nothing clips.
+                // Y2K cards carry a hard offset shadow and a dark edge; keep a right gutter.
                 let cw = ui.available_width();
+                let cw = if skin.style == StyleId::Y2k { cw - 8.0 } else { cw };
+                ui.set_max_width(cw);
                 let is_empty = match self.lib_tab {
                     LibTab::Habits => habits_filtered.is_empty(),
                     LibTab::Templates => templates_filtered.is_empty(),
@@ -355,8 +360,11 @@ impl App {
                         }
                     }
                 }
-                ui.add_space(10.0);
+                // Trailing space taller than the fade, so the last card scrolls fully clear of it.
+                ui.add_space(56.0);
             });
+        // Bottom fade: the grid continues below the fold, so the cut row fades into the pane fill.
+        paint::list_fade(&p, pin.min.x, (pin.width() - 12.0).max(0.0), pin.max.y, paint::pane_fade_color(&skin));
     }
 
     fn habit_card(&mut self, ui: &mut Ui, skin: &Skin, habit: &Habit) {

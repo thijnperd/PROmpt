@@ -1043,6 +1043,30 @@ pub fn soft_blob(p: &Painter, center: Pos2, radius: f32, color: Color32, layers:
 }
 
 /// Paints a miniature app preview of a style, used in Settings and the sidebar style card.
+/// Colour a list fade ends in, matched to the bottom of a `Surface::Panel` pane.
+pub fn pane_fade_color(skin: &Skin) -> Color32 {
+    match skin.style {
+        StyleId::Y2k => rgb(171, 179, 190),
+        StyleId::McBling => rgb(255, 227, 242),
+        StyleId::Aero => rgb(170, 216, 235),
+        StyleId::Neu => skin.theme.panel,
+    }
+}
+
+/// Soft bottom fade for a scrolling list: the cut row blends into the pane fill below it.
+pub fn list_fade(p: &Painter, x: f32, width: f32, bottom: f32, color: Color32) {
+    const FADE_H: f32 = 48.0;
+    for i in 0..16 {
+        let k = (i as f32 + 1.0) / 16.0;
+        let y0 = bottom - FADE_H + i as f32 * (FADE_H / 16.0);
+        p.rect_filled(
+            Rect::from_min_max(Pos2::new(x, y0), Pos2::new(x + width, y0 + FADE_H / 16.0 + 0.1)),
+            Rounding::ZERO,
+            alpha(color, (k * k * 252.0) as u8),
+        );
+    }
+}
+
 pub fn preview_art(p: &Painter, rect: Rect, style: StyleId, time: f64) {
     let p = p.with_clip_rect(rect.intersect(p.clip_rect()));
     let r = Rounding::same(10.0);

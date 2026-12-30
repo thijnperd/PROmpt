@@ -817,7 +817,37 @@ impl App {
                 }
                 ui.add_space(6.0);
                 let meta = self.style.meta();
-                let card = skin.card_frame(16.0, 10.0).show(&mut ui, |ui| {
+                // The appearance card takes the rail's own surface: dark HUD card on the Y2K
+                // rail, light glass on Aero, and the standard card on Neu and McBling.
+                let ap_card = match skin.style {
+                    StyleId::Y2k => egui::Frame::none()
+                        .fill(rgb(9, 15, 23))
+                        .stroke(Stroke::new(1.0_f32, rgb(52, 88, 108)))
+                        .rounding(skin.round(16.0))
+                        .shadow(egui::epaint::Shadow {
+                            offset: Vec2::new(4.0, 4.0),
+                            blur: 0.0,
+                            spread: 0.0,
+                            color: alpha(rgb(0, 0, 0), 160),
+                        })
+                        .inner_margin(egui::Margin::same(10.0)),
+                    StyleId::Aero => egui::Frame::none()
+                        .fill(alpha(Color32::WHITE, 70))
+                        .stroke(Stroke::new(1.0_f32, alpha(Color32::WHITE, 205)))
+                        .rounding(skin.round(16.0))
+                        .shadow(egui::epaint::Shadow {
+                            offset: Vec2::new(0.0, 6.0),
+                            blur: 14.0,
+                            spread: 0.0,
+                            color: alpha(t.shadow.to_opaque(), 55),
+                        })
+                        .inner_margin(egui::Margin::same(10.0)),
+                    _ => skin.card_frame(16.0, 10.0),
+                };
+                let ap_title = if skin.style == StyleId::Y2k { t.on_dark } else { t.ink };
+                let ap_era = if skin.style == StyleId::Y2k { t.accent_hi } else { t.accent_deep };
+                let ap_body = if skin.style == StyleId::Y2k { t.on_dark_muted } else { t.muted };
+                let card = ap_card.show(&mut ui, |ui| {
                     let inner_w = ui.available_width();
                     let (preview, _) = ui.allocate_exact_size(Vec2::new(inner_w, 42.0), Sense::hover());
                     paint::preview_art(ui.painter(), preview, self.style, self.time);
@@ -831,14 +861,14 @@ impl App {
                     ui.add_space(6.0);
                     if skin.style == StyleId::McBling {
                         // Script display type is hard to read at 2 lines and small sizes; Fredoka Semi stays clear.
-                        paint::text_block(ui, skin.font(Role::Semi, 13.0), t.ink, meta.name, inner_w);
+                        paint::text_block(ui, skin.font(Role::Semi, 13.0), ap_title, meta.name, inner_w);
                     } else {
-                        paint::text_block(ui, skin.font(Role::Display, 13.5), t.ink, meta.name, inner_w);
+                        paint::text_block(ui, skin.font(Role::Display, 13.5), ap_title, meta.name, inner_w);
                     }
                     ui.add_space(1.0);
-                    paint::text_block(ui, skin.font(Role::Mono, 7.0), t.accent_deep, &meta.era.to_uppercase(), inner_w);
+                    paint::text_block(ui, skin.font(Role::Mono, 7.0), ap_era, &meta.era.to_uppercase(), inner_w);
                     ui.add_space(3.0);
-                    paint::text_block(ui, skin.font(Role::Body, 10.0), t.muted, "Change style in Settings", inner_w);
+                    paint::text_block(ui, skin.font(Role::Body, 10.0), ap_body, "Change style in Settings", inner_w);
                 });
                 let click = ui.interact(card.response.rect, ui.id().with("style_card"), Sense::click());
                 if click.has_focus() {
