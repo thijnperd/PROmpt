@@ -70,10 +70,10 @@ impl App {
                 );
                 ui.add_space(14.0);
 
-                // Vertical plan: tiles fill the space between the intro and the motion row,
-                // the motion row sits above a footer pinned to the bottom of the panel.
-                let footer_y = inner.max.y - 16.0;
-                let motion_top = footer_y - 8.0 - 44.0;
+                // Vertical plan: tiles fill the space between the intro and the motion row.
+                // The motion row sits above a divider and a footer band with bottom padding.
+                let footer_band_top = inner.max.y - 34.0;
+                let motion_top = footer_band_top - 12.0 - 44.0;
                 let tiles_top = ui.cursor().top();
                 let gap = 12.0;
                 let tile_w = (w - gap) / 2.0;
@@ -176,7 +176,15 @@ impl App {
                     self.mark_dirty();
                 }
 
-                // Footer pinned to the bottom of the panel
+                // Footer band: hairline divider, then the version line with clear bottom padding.
+                p.line_segment(
+                    [
+                        Pos2::new(inner.min.x + 2.0, footer_band_top),
+                        Pos2::new(inner.max.x - 2.0, footer_band_top),
+                    ],
+                    Stroke::new(1.0_f32, alpha(t.muted, 80)),
+                );
+                let footer_y = footer_band_top + 9.0;
                 paint::text_at(
                     &p,
                     Rect::from_min_size(Pos2::new(inner.min.x + 2.0, footer_y), Vec2::new(w - 4.0, 14.0)),

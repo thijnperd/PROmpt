@@ -274,7 +274,7 @@ impl Theme {
                 on_dark_muted: rgb(185, 163, 163),
                 ink: rgb(33, 10, 23),
                 ink_2: rgb(61, 16, 40),
-                muted: rgb(109, 53, 83),
+                muted: rgb(76, 30, 56),
                 line: rgba(61, 16, 40, 48),
                 line_strong: rgba(255, 79, 176, 170),
                 dark_line: rgba(224, 27, 47, 120),

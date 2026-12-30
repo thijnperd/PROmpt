@@ -319,6 +319,17 @@ impl App {
         visuals.selection.stroke = Stroke::new(1.0_f32, t.on_dark);
         visuals.text_cursor.stroke = Stroke::new(1.5_f32, t.accent);
         visuals.hyperlink_color = t.accent_deep;
+        // The scroll bar handle uses the widget fg stroke; tint it with the style accent
+        // so the bar reads on light panels, dark trays, and glass.
+        let bar_color = match self.style {
+            StyleId::Y2k => rgb(62, 138, 170),
+            StyleId::Aero => rgb(14, 112, 164),
+            _ => t.accent_deep,
+        };
+        let bar_stroke = Stroke::new(1.0_f32, bar_color);
+        visuals.widgets.inactive.fg_stroke = bar_stroke;
+        visuals.widgets.hovered.fg_stroke = bar_stroke;
+        visuals.widgets.active.fg_stroke = bar_stroke;
         visuals.widgets.noninteractive.bg_stroke = Stroke::NONE;
         visuals.widgets.inactive.bg_stroke = Stroke::NONE;
         visuals.widgets.hovered.bg_stroke = Stroke::NONE;
@@ -336,9 +347,19 @@ impl App {
             style.text_styles.insert(TextStyle::Small, FontId::new(10.5, crate::fonts::family(self.style, Role::Body)));
             style.text_styles.insert(TextStyle::Monospace, FontId::new(11.0, crate::fonts::family(self.style, Role::Code)));
             style.text_styles.insert(TextStyle::Heading, FontId::new(20.0, crate::fonts::family(self.style, Role::Display)));
-            style.spacing.scroll.bar_width = 6.0;
-            style.spacing.scroll.floating = true;
-            style.spacing.scroll.floating_allocated_width = 12.0;
+            // Scroll bars: always drawn when content scrolls, with a visible resting handle.
+            let sc = &mut style.spacing.scroll;
+            sc.floating = true;
+            sc.foreground_color = true;
+            sc.bar_width = 8.0;
+            sc.floating_width = 5.0;
+            sc.floating_allocated_width = 12.0;
+            sc.dormant_background_opacity = 0.0;
+            sc.dormant_handle_opacity = 0.8;
+            sc.active_background_opacity = 0.12;
+            sc.active_handle_opacity = 0.92;
+            sc.interact_background_opacity = 0.25;
+            sc.interact_handle_opacity = 1.0;
             style.spacing.item_spacing = Vec2::new(8.0, 8.0);
         });
         self.applied_style = Some(self.style);
@@ -591,7 +612,7 @@ impl App {
                 // Right side: style button + date chip.
                 let mut rui = child_ui_layout(
                     ui,
-                    rect.shrink2(Vec2::new(18.0, 0.0)),
+                    rect.shrink2(Vec2::new(26.0, 0.0)),
                     Layout::right_to_left(Align::Center),
                 );
                 rui.spacing_mut().item_spacing = Vec2::new(8.0, 0.0);
@@ -930,14 +951,6 @@ impl App {
                             p.line_segment([Pos2::new(full.min.x, y), Pos2::new(full.max.x, y)], Stroke::new(1.0_f32, alpha(t.accent_hi, 18)));
                             y += step;
                         }
-                        paint::text_at(
-                            &p,
-                            Rect::from_min_size(Pos2::new(full.min.x + 12.0, full.max.y - 20.0), Vec2::new(460.0, 14.0)),
-                            Align2::LEFT_CENTER,
-                            "SYS // PROMPT.OS // ONLINE // RENDER: METAL SHADER",
-                            skin.font(Role::Mono, 7.5),
-                            alpha(t.accent_hi, 170),
-                        );
                     }
                     StyleId::McBling => {
                         for i in 0..22 {

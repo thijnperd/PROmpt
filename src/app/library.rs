@@ -261,7 +261,7 @@ impl App {
             let font = skin.font(Role::Semi, 9.5);
             let lw = paint::text_width(&tui, font.clone(), &label);
             let cw = lw + 34.0;
-            let chip = Rect::from_min_size(Pos2::new(inner.max.x - cw, res_top - 5.0), Vec2::new(cw, 19.0));
+            let chip = Rect::from_min_size(Pos2::new(inner.max.x - cw - 10.0, res_top - 5.0), Vec2::new(cw, 19.0));
             p.rect_filled(chip, Rounding::same(9.5), rgb(255, 232, 246));
             p.rect_stroke(chip, Rounding::same(9.5), Stroke::new(1.2_f32, alpha(t.accent, 190)));
             icons::paint(
