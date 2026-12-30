@@ -588,9 +588,11 @@ impl App {
                     StyleId::Y2k => t.ink_2,
                     _ => t.muted,
                 };
+                // McBling's script face has tall ascenders, so it sits lower in the header.
+                let (title_dy, sub_dy) = if skin.style == StyleId::McBling { (12.0, 38.0) } else { (7.0, 32.0) };
                 paint::text_at(
                     &p,
-                    Rect::from_min_size(Pos2::new(rect.min.x + 20.0, rect.min.y + 7.0), Vec2::new(620.0, 26.0)),
+                    Rect::from_min_size(Pos2::new(rect.min.x + 20.0, rect.min.y + title_dy), Vec2::new(620.0, 26.0)),
                     Align2::LEFT_CENTER,
                     title,
                     if skin.style == StyleId::McBling {
@@ -602,7 +604,7 @@ impl App {
                 );
                 paint::text_at(
                     &p,
-                    Rect::from_min_size(Pos2::new(rect.min.x + 21.0, rect.min.y + 32.0), Vec2::new(720.0, 18.0)),
+                    Rect::from_min_size(Pos2::new(rect.min.x + 21.0, rect.min.y + sub_dy), Vec2::new(720.0, 18.0)),
                     Align2::LEFT_CENTER,
                     sub,
                     skin.font(Role::Body, 11.0),

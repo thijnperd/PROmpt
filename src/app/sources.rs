@@ -123,7 +123,9 @@ impl App {
         paint::text_block(&mut tui, skin.font(Role::Mono, 7.5), t.muted, &result_line, tw);
 
         // Cards below
-        let cards = Rect::from_min_max(Pos2::new(area.min.x, tb.max.y + 12.0), area.max);
+        // Y2K and Aero keep the scroll bar inside the content edge, clear of the outer frame.
+        let right_inset = if matches!(skin.style, StyleId::Y2k | StyleId::Aero) { 10.0 } else { 0.0 };
+        let cards = Rect::from_min_max(Pos2::new(area.min.x, tb.max.y + 12.0), Pos2::new(area.max.x - right_inset, area.max.y));
         let mut cui = child_ui(ui, cards);
         cui.spacing_mut().item_spacing = Vec2::new(0.0, 0.0);
         ScrollArea::vertical()

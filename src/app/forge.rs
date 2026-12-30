@@ -731,7 +731,10 @@ impl App {
             .auto_shrink([false, false])
             .show(&mut ui, |ui| {
                 // Use the scroll viewport width (already minus the bar gutter) so nothing clips.
+                // Y2K cards carry a hard 3 px offset shadow and a 1 px dark edge; keep a right
+                // gutter so the border, corner, and shadow end inside the viewport clip.
                 let w = ui.available_width();
+                let w = if skin.style == StyleId::Y2k { w - 8.0 } else { w };
                 // Preset segmented control
                 let (seg_rect, _) = ui.allocate_exact_size(Vec2::new(w, 38.0), Sense::hover());
                 skin.surface(ui.painter(), seg_rect, 14.0, Surface::InsetBar);
@@ -861,22 +864,25 @@ impl App {
                 }
 
                 self.always_on_card(ui, &skin, w);
-                ui.add_space(8.0);
+                // Trailing space taller than the fade, so the last card scrolls fully clear of it.
+                ui.add_space(56.0);
             });
-        // Bottom fade: the list continues below the fold, so the cut row fades out.
+        // Bottom fade: the list continues below the fold, so the cut row fades into the pane fill.
+        const FADE_H: f32 = 48.0;
         let fade_w = (w - 12.0).max(0.0);
         let fade_c = match skin.style {
-            StyleId::Y2k => rgb(186, 194, 204),
-            StyleId::Aero => rgb(233, 247, 252),
+            StyleId::Y2k => rgb(171, 179, 190),
+            StyleId::McBling => rgb(255, 227, 242),
+            StyleId::Aero => rgb(170, 216, 235),
             _ => t.panel,
         };
-        for i in 0..10 {
-            let k = (i as f32 + 1.0) / 10.0;
-            let y0 = list_top + rest_h - 26.0 + i as f32 * 2.6;
+        for i in 0..16 {
+            let k = (i as f32 + 1.0) / 16.0;
+            let y0 = list_top + rest_h - FADE_H + i as f32 * (FADE_H / 16.0);
             p.rect_filled(
-                Rect::from_min_max(Pos2::new(inner.min.x, y0), Pos2::new(inner.min.x + fade_w, y0 + 2.7)),
+                Rect::from_min_max(Pos2::new(inner.min.x, y0), Pos2::new(inner.min.x + fade_w, y0 + FADE_H / 16.0 + 0.1)),
                 Rounding::ZERO,
-                alpha(fade_c, (k * k * 238.0) as u8),
+                alpha(fade_c, (k * k * 252.0) as u8),
             );
         }
     }

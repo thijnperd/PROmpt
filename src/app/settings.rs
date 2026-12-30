@@ -101,7 +101,8 @@ impl App {
                             p.rect_stroke(tr, Rounding::same(16.0), Stroke::new(2.5_f32, t.accent));
                             p.rect_stroke(tr.shrink(3.0), Rounding::same(13.0), Stroke::new(1.0_f32, alpha(t.accent, 90)));
                         } else if resp.hovered() {
-                            p.rect_stroke(tr, Rounding::same(16.0), Stroke::new(1.5_f32, alpha(t.accent, 160)));
+                            // Hover is a soft lift, never a second outline: only the active card is outlined.
+                            p.rect_filled(tr, Rounding::same(16.0), alpha(egui::Color32::WHITE, 26));
                         }
                         let preview = Rect::from_min_size(
                             Pos2::new(tr.min.x + 10.0, tr.min.y + 10.0),
